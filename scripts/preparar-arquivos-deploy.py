@@ -34,7 +34,8 @@ fixed_files("backend", ["Dockerfile", ".dockerignore", "pom.xml"])
 source_files("backend", "src/main/java", (".java",))
 source_files("backend", "src/main/resources", (".properties", ".sql"))
 fixed_files("frontend", ["Dockerfile", ".dockerignore", ".vercelignore", "angular.json", "package.json",
-                         "package-lock.json", "tsconfig.json", "tsconfig.app.json", "nginx.conf", "vercel.json",
+                         "package-lock.json", "tsconfig.json", "tsconfig.app.json", "proxy.conf.json",
+                         "proxy.docker.conf.json", "vercel.json",
                          "scripts/configure-api.cjs"])
 source_files("frontend", "src", (".ts", ".html", ".css"))
 print(f"Arquivos separados para revisão local: {DEST}")

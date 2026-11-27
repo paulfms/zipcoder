@@ -5,7 +5,7 @@ Este documento pode ser versionado para registrar o contexto do projeto e o uso 
 ## Arquitetura existente
 
 - Backend: Spring Boot 3.4.5, Java 25, Maven, API REST em `backend/`.
-- Frontend: Angular 20 em `frontend/`, servido localmente por Nginx no Docker Compose.
+- Frontend: Angular 20 em `frontend/`, servido localmente pelo servidor de desenvolvimento Angular no Docker Compose, sem Nginx.
 - Banco local: PostgreSQL 16, volume persistente; testes automatizados usam H2 em memória.
 - Integração externa: ViaCEP, acessado pela API; testes usam mock.
 - Autenticação: JWT próprio assinado pelo backend, senhas BCrypt, token no sessionStorage.
@@ -17,6 +17,7 @@ Este documento pode ser versionado para registrar o contexto do projeto e o uso 
 ## Direção de deploy acordada, ainda não publicada
 
 - Angular na Vercel; API Java e Swagger no Render gratuito; PostgreSQL no Supabase.
+- Não adicionar Nginx ao projeto, nem à configuração local nem ao deploy planejado.
 - Manter Spring Security e autenticação própria, sem Supabase Auth.
 - Rate limit em memória, adequado a uma instância de avaliação; não é distribuído e reinicia com o processo.
 - HTTPS, CORS restrito, segredos no ambiente do backend e TLS para conexão ao banco.

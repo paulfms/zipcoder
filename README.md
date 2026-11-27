@@ -30,7 +30,7 @@ Um usuário pode ter vários endereços. O administrador pode gerenciar as conta
 | Integração | ViaCEP | Consulta e validação do CEP |
 | Documentação | Springdoc OpenAPI e Swagger UI | Exploração e teste dos endpoints |
 | Testes | JUnit, Mockito, MockMvc e H2 | Validação de serviços, repositório e API |
-| Infraestrutura | Docker, Docker Compose, Nginx e Flyway | Execução local, publicação do frontend e migrações |
+| Infraestrutura | Docker, Docker Compose e Flyway | Execução local e migrações do banco |
 
 ## Arquitetura
 
@@ -42,9 +42,9 @@ flowchart LR
     backend -->|"Consulta de CEP"| viacep["ViaCEP"]
 ```
 
-No ambiente local, o Docker Compose inicia três serviços: **frontend** com Nginx, **API** e **PostgreSQL**. O Nginx encaminha as chamadas `/api` para o backend, e o banco mantém seus dados em um volume Docker.
+No ambiente local, o Docker Compose inicia três serviços: **frontend** com o servidor de desenvolvimento do Angular, **API** e **PostgreSQL**. O proxy de desenvolvimento do Angular encaminha as chamadas `/api` para o backend, e o banco mantém seus dados em um volume Docker. O servidor de desenvolvimento é usado apenas localmente; na publicação, os arquivos compilados do frontend serão servidos pela Vercel.
 
-A arquitetura prevista para publicação usa **Vercel** para o frontend, **Render** para a API e o Swagger e **Supabase** para o PostgreSQL. A aplicação utiliza sua própria autenticação, sem Supabase Auth. Os detalhes e as verificações pendentes estão em [docs/preparacao-deploy.md](docs/preparacao-deploy.md).
+A arquitetura prevista para publicação usa **Vercel** para servir o build do frontend, **Render** para executar a API e disponibilizar o Swagger e **Supabase** para o PostgreSQL. O projeto não inclui Nginx no ambiente local ou no deploy planejado. A aplicação utiliza sua própria autenticação, sem Supabase Auth. Os detalhes e as verificações pendentes estão em [docs/preparacao-deploy.md](docs/preparacao-deploy.md).
 
 ## Executar localmente
 
@@ -190,7 +190,7 @@ Configure um PostgreSQL e as variáveis `DATABASE_URL`, `DATABASE_USER`, `DATABA
 ```text
 zipcoder/
 ├── backend/                 API Spring Boot, migrações e testes
-├── frontend/                Aplicação Angular e configuração do Nginx
+├── frontend/                Aplicação Angular e proxy de desenvolvimento
 ├── docs/                    Esquema do banco e preparação de deploy
 ├── scripts/                 Preparação local dos arquivos de deploy
 ├── compose.yaml             Serviços para execução local

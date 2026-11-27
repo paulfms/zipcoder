@@ -5,6 +5,8 @@
   "scripts": {
     "prestart": "node scripts/configure-api.cjs",
     "start": "ng serve --host 0.0.0.0 --proxy-config proxy.conf.json",
+    "prestart:docker": "node scripts/configure-api.cjs",
+    "start:docker": "ng serve --host 0.0.0.0 --proxy-config proxy.docker.conf.json",
     "prebuild": "node scripts/configure-api.cjs",
     "build": "ng build"
   },

@@ -1,12 +1,9 @@
-FROM node:22-alpine AS build
+FROM node:22-alpine
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
-COPY angular.json tsconfig*.json ./
+COPY angular.json tsconfig*.json proxy*.json ./
 COPY src ./src
 COPY scripts ./scripts
-RUN npm run build
-FROM nginx:alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/dist/zipcoder-frontend/browser /usr/share/nginx/html
-EXPOSE 80
+EXPOSE 4200
+CMD ["npm", "run", "start:docker"]
