@@ -16,21 +16,22 @@ Os testes também verificam o perfil da conta, a ausência da senha na resposta,
 
 ## Reproduzir no Postman
 
-1. Inicie a aplicação com `docker compose up --build -d` na raiz do projeto.
-2. Abra o workspace **Global IT** e a collection **zipcoder — testes locais**. Alternativamente, importe [zipcoder.postman_collection.json](zipcoder.postman_collection.json).
-3. Confira se a variável `baseUrl` está definida como `http://localhost:8080/api` e execute a collection inteira em ordem no Collection Runner.
-4. Confira o resultado dos testes e a exclusão dos dados temporários. O fluxo usa dados fictícios e deve ser executado somente em ambiente de testes.
+1. Abra o workspace **Global IT** e a collection **zipcoder — testes locais**. Alternativamente, importe [zipcoder.postman_collection.json](zipcoder.postman_collection.json).
+2. Para avaliar a API publicada, defina a variável `baseUrl` como `https://zipcoder-api.onrender.com/api` e execute a collection inteira em ordem no Collection Runner.
+3. Confira o resultado dos testes e a exclusão dos dados temporários. O fluxo usa dados fictícios e deve ser executado somente em ambiente de testes.
 
-Com o [Postman CLI instalado](https://learning.postman.com/docs/postman-cli/postman-cli-installation/), também é possível executar a cópia versionada na raiz do projeto:
+Para a execução local, inicie a aplicação com `docker compose up --build -d` na raiz do projeto e use `http://localhost:8080/api` como `baseUrl`.
 
-```bash
-postman collection run docs/testes/zipcoder.postman_collection.json --no-report-events
-```
-
-Para o ambiente remoto de avaliação, substitua o endereço sem alterar a collection:
+Com o [Postman CLI instalado](https://learning.postman.com/docs/postman-cli/postman-cli-installation/), execute a cópia versionada contra a API publicada a partir da raiz do projeto:
 
 ```bash
 postman collection run docs/testes/zipcoder.postman_collection.json --env-var 'baseUrl=https://zipcoder-api.onrender.com/api' --no-report-events
+```
+
+Para o ambiente local, use o endereço padrão da collection:
+
+```bash
+postman collection run docs/testes/zipcoder.postman_collection.json --no-report-events
 ```
 
 O resultado acima corresponde à execução pelo CLI. Capturas de tela da interface do Postman ainda não foram adicionadas.

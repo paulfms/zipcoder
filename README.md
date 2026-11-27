@@ -4,7 +4,18 @@ Aplicação fullstack para cadastrar usuários e organizar endereços com consul
 
 A busca pelo CEP é feita pela API usando o **ViaCEP**. Depois da consulta, a pessoa pode conferir os dados, informar o número e salvar o endereço em sua conta.
 
-> **Status:** a aplicação funciona localmente com Docker. O frontend está publicado na [Vercel](https://zipcoder-five.vercel.app) e a API no [Render](https://zipcoder-api.onrender.com/swagger-ui/index.html), conectada ao PostgreSQL do Supabase. A validação completa do ambiente remoto ainda está em andamento.
+> **Status:** frontend e API publicados, com PostgreSQL no Supabase. Os fluxos principais da API foram testados no ambiente remoto; a validação completa da interface e de acessos simultâneos continua em andamento.
+
+## Acessar a aplicação publicada
+
+| Recurso | Endereço de produção |
+| --- | --- |
+| Aplicação Angular | [Abrir zipcoder](https://zipcoder-five.vercel.app) |
+| Swagger UI | [Testar a API no Swagger](https://zipcoder-api.onrender.com/swagger-ui/index.html) |
+| Especificação OpenAPI | [Consultar a especificação JSON](https://zipcoder-api.onrender.com/v3/api-docs) |
+| URL base da API | `https://zipcoder-api.onrender.com/api` |
+
+Para avaliar a aplicação, crie uma conta pela interface ou entre com uma conta já cadastrada em produção. O acesso administrativo depende de uma conta com perfil **ADMIN**. A API pode demorar na primeira resposta após um período de inatividade.
 
 ## Funcionalidades
 
@@ -26,7 +37,7 @@ Um usuário pode ter vários endereços. O administrador pode gerenciar as conta
 | Frontend | Angular 20, TypeScript, HTML e CSS | Interface e consumo da API REST |
 | Backend | Java 25, Spring Boot 3.4, Maven | Endpoints e regras de negócio |
 | Segurança | Spring Security, JWT e BCrypt | Autenticação, autorização e proteção de senhas |
-| Persistência | Spring Data JPA, Hibernate e PostgreSQL 16 | Armazenamento de usuários e endereços |
+| Persistência | Spring Data JPA, Hibernate e PostgreSQL | Armazenamento de usuários e endereços; PostgreSQL 16 local e 17 no Supabase |
 | Integração | ViaCEP | Consulta e validação do CEP |
 | Documentação | Springdoc OpenAPI e Swagger UI | Exploração e teste dos endpoints |
 | Testes | JUnit, Mockito, MockMvc e H2 | Validação de serviços, repositório e API |
@@ -68,7 +79,9 @@ A primeira inicialização pode demorar, pois o Docker baixa as imagens e compil
 docker compose ps
 ```
 
-### 2. Acessar a aplicação
+### 2. Acessar o ambiente local
+
+Se estiver executando o projeto na própria máquina, use os endereços abaixo. Para avaliar a versão publicada, utilize os [endereços de produção](#acessar-a-aplicação-publicada).
 
 | Recurso | Endereço local |
 | --- | --- |
@@ -102,9 +115,9 @@ A documentação interativa está disponível nos dois ambientes:
 - **Produção:** [Swagger UI publicado](https://zipcoder-api.onrender.com/swagger-ui/index.html).
 - **Local:** [Swagger UI local](http://localhost:8080/swagger-ui/index.html), disponível com a aplicação em execução na sua máquina.
 
-Para testar os endpoints protegidos, use uma conta cadastrada no ambiente escolhido:
+Os caminhos abaixo devem ser acrescentados a `https://zipcoder-api.onrender.com`. Por exemplo, o login em produção usa `https://zipcoder-api.onrender.com/api/auth/login`. Para testar os endpoints protegidos, use uma conta cadastrada no ambiente escolhido:
 
-1. Em **Autenticação**, abra `POST /api/auth/login` e clique em **Try it out**.
+1. Abra o [Swagger de produção](https://zipcoder-api.onrender.com/swagger-ui/index.html). Em **Autenticação**, abra `POST /api/auth/login` e clique em **Try it out**.
 2. Informe as credenciais da conta e execute a requisição.
 3. Copie o valor de `token` retornado, clique em **Authorize** e informe o token.
 4. Teste as operações de **Usuários**, **Endereços** e **CEP**. O botão Authorize não altera as permissões da conta.
@@ -188,7 +201,7 @@ Para desenvolvimento com o backend rodando em `localhost:8080`, use `npm start`.
 
 ### Postman
 
-A collection [zipcoder — testes locais](docs/testes/zipcoder.postman_collection.json) também está disponível no workspace **Global IT** do Postman. Ela exercita autenticação, autorização, CEP e operações de endereço usando uma conta temporária. Em 27/11/2026, as execuções local e remota com Postman CLI concluíram, cada uma, **14 requisições e 21 verificações, sem falhas**. Consulte o [registro dos testes](docs/testes/postman.md) para conhecer os cenários e repetir a execução.
+A collection [zipcoder — testes locais](docs/testes/zipcoder.postman_collection.json) também está disponível no workspace **Global IT** do Postman. Apesar do nome, ela também pode testar a API publicada, configurando `baseUrl` como `https://zipcoder-api.onrender.com/api`. Ela exercita autenticação, autorização, CEP e operações de endereço usando uma conta temporária. Em 27/11/2026, as execuções remota e local com Postman CLI concluíram, cada uma, **14 requisições e 21 verificações, sem falhas**. Consulte o [registro dos testes](docs/testes/postman.md) para conhecer os cenários e repetir a execução.
 
 ### Sem Docker
 
@@ -201,7 +214,7 @@ zipcoder/
 ├── backend/                 API Spring Boot, migrações e testes
 ├── frontend/                Aplicação Angular e proxy de desenvolvimento
 ├── docs/                    Esquema do banco e preparação de deploy
-├── scripts/                 Preparação local dos arquivos de deploy
+├── scripts/                 Scripts de preparação e manutenção
 ├── compose.yaml             Serviços para execução local
 ├── AGENTS.md                Orientações de manutenção do projeto
 └── README.md
@@ -222,6 +235,6 @@ zipcoder/
 
 No perfil local, o Hibernate atualiza o schema para simplificar o desenvolvimento. No perfil `prod`, o Flyway executa as migrações e o Hibernate valida o schema; a migração inicial é destinada a um banco vazio. Nunca adicione credenciais reais, arquivos `.env`, chaves ou dados pessoais ao repositório.
 
-A conexão ao banco usa TLS com verificação do certificado; a Data API não utilizada do Supabase deve permanecer desativada. O limitador mantém contadores em memória e precisa ser validado no ambiente remoto. O token dura oito horas por padrão; sair remove o token do navegador, enquanto a troca de senha invalida os tokens anteriores da conta.
+A conexão ao banco usa TLS com verificação do certificado; a Data API não utilizada do Supabase deve permanecer desativada. O limitador mantém contadores em memória por instância. Testes remotos de uma origem verificaram o bloqueio; testes com origens diferentes e durante deploy ainda estão pendentes. O token dura oito horas por padrão; sair remove o token do navegador, enquanto a troca de senha invalida os tokens anteriores da conta.
 
 Consulte o [plano de deploy](docs/preparacao-deploy.md) para os passos, limites e referências oficiais.
