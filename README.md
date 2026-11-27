@@ -4,7 +4,7 @@ Aplicação fullstack para cadastrar usuários e organizar endereços com consul
 
 A busca pelo CEP é feita pela API usando o **ViaCEP**. Depois da consulta, a pessoa pode conferir os dados, informar o número e salvar o endereço em sua conta.
 
-> **Status:** a aplicação funciona localmente com Docker. O frontend está publicado na [Vercel](https://zipcoder-five.vercel.app); a API no Render e a conexão ao Supabase ainda estão em configuração. O fluxo completo remoto ainda não foi validado.
+> **Status:** a aplicação funciona localmente com Docker. O frontend está publicado na [Vercel](https://zipcoder-five.vercel.app) e a API no [Render](https://zipcoder-api.onrender.com/swagger-ui/index.html), conectada ao PostgreSQL do Supabase. A validação completa do ambiente remoto ainda está em andamento.
 
 ## Funcionalidades
 
@@ -44,7 +44,7 @@ flowchart LR
 
 No ambiente local, o Docker Compose inicia três serviços: **frontend** com o servidor de desenvolvimento do Angular, **API** e **PostgreSQL**. O proxy de desenvolvimento do Angular encaminha as chamadas `/api` para o backend, e o banco mantém seus dados em um volume Docker. O servidor de desenvolvimento é usado apenas localmente; na publicação, os arquivos compilados do frontend serão servidos pela Vercel.
 
-A arquitetura de publicação usa **Vercel** para servir o build do frontend, **Render** para executar a API e disponibilizar o Swagger e **Supabase** para o PostgreSQL. O projeto não inclui Nginx no ambiente local ou no deploy. A aplicação utiliza sua própria autenticação, sem Supabase Auth. A API e o banco remoto ainda não foram integrados; os detalhes e as verificações pendentes estão em [docs/preparacao-deploy.md](docs/preparacao-deploy.md).
+A arquitetura de publicação usa **Vercel** para servir o build do frontend, **Render** para executar a API e disponibilizar o Swagger e **Supabase** para o PostgreSQL. O projeto não inclui Nginx no ambiente local ou no deploy. A aplicação utiliza sua própria autenticação, sem Supabase Auth. Os detalhes e as verificações pendentes estão em [docs/preparacao-deploy.md](docs/preparacao-deploy.md).
 
 ## Executar localmente
 
@@ -213,9 +213,10 @@ zipcoder/
 | `CORS_ORIGIN` | Origem autorizada do frontend |
 | `API_BASE_URL` | URL pública da API no build do frontend; deve terminar em `/api` |
 | `SPRING_PROFILES_ACTIVE` | Use `prod` no ambiente de publicação |
+| `TRUST_RENDER_PROXY` | Defina como `true` apenas no serviço web público do Render para identificar o cliente no limitador |
 
 No perfil local, o Hibernate atualiza o schema para simplificar o desenvolvimento. No perfil `prod`, o Flyway executa as migrações e o Hibernate valida o schema; a migração inicial é destinada a um banco vazio. Nunca adicione credenciais reais, arquivos `.env`, chaves ou dados pessoais ao repositório.
 
-Antes de publicar, é necessário configurar TLS para o banco, desativar a Data API não utilizada do Supabase e validar a identificação de clientes no limitador atrás do proxy do Render. O token dura oito horas por padrão; sair remove o token do navegador, enquanto a troca de senha invalida os tokens anteriores da conta.
+A conexão ao banco usa TLS com verificação do certificado; a Data API não utilizada do Supabase deve permanecer desativada. O limitador mantém contadores em memória e precisa ser validado no ambiente remoto. O token dura oito horas por padrão; sair remove o token do navegador, enquanto a troca de senha invalida os tokens anteriores da conta.
 
 Consulte o [plano de deploy](docs/preparacao-deploy.md) para os passos, limites e referências oficiais.

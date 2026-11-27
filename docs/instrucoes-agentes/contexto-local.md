@@ -16,7 +16,7 @@ Este documento pode ser versionado para registrar o contexto do projeto e o uso 
 
 ## Deploy acordado, em andamento
 
-- Angular publicado na Vercel; serviço da API criado no Render gratuito; PostgreSQL no Supabase ainda precisa ser conectado e validado.
+- Angular publicado na Vercel; API ativa no Render gratuito e conectada ao PostgreSQL no Supabase; validação completa ainda em andamento.
 - Não adicionar Nginx ao projeto, nem à configuração local nem ao deploy planejado.
 - Manter Spring Security e autenticação própria, sem Supabase Auth.
 - Rate limit em memória, adequado a uma instância de avaliação; não é distribuído e reinicia com o processo.

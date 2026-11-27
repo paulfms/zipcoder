@@ -1,6 +1,6 @@
 # Preparação para Vercel, Render e Supabase
 
-O código foi enviado ao repositório público `paulfms/zipcoder` sem segredos ou arquivos `.env` reais. O frontend está publicado na Vercel. O serviço `zipcoder-api` foi criado no Render e o projeto `Global-IT` existe no Supabase, mas a conexão entre eles e o fluxo completo ainda precisam ser configurados e validados. O ambiente local continua disponível.
+O código foi enviado ao repositório público `paulfms/zipcoder` sem segredos ou arquivos `.env` reais. O frontend está publicado na Vercel; a API está ativa no Render e conectada ao projeto `Global-IT` no Supabase. O fluxo completo remoto ainda precisa ser validado. O ambiente local continua disponível.
 
 ## O que já está no projeto
 
@@ -12,7 +12,7 @@ O código foi enviado ao repositório público `paulfms/zipcoder` sem segredos o
 
 ## Informações a definir na etapa de deploy
 
-1. **Supabase:** criar ou selecionar um projeto de teste e copiar os dados de conexão do painel **Connect**. Para uma API persistente em rede IPv4, consultar a opção *Session pooler*. Copiar host, porta e usuário fornecidos pelo painel; não tentar montar o endereço a partir da região. A aplicação utiliza JDBC PostgreSQL e a própria autenticação JWT, sem Supabase Auth. Como a Data API do Supabase não é usada, desative-a no projeto remoto antes de expor a API Spring. A migração V2 habilita RLS e remove grants dos papéis de API nas tabelas de domínio; ela não altera a tabela de histórico do Flyway, portanto a Data API não deve ficar ativa para este projeto.
+1. **Supabase:** criar ou selecionar um projeto de teste e copiar os dados de conexão do painel **Connect**. Para uma API persistente em rede IPv4, consultar a opção *Session pooler*. Copiar host, porta e usuário fornecidos pelo painel; não tentar montar o endereço a partir da região. A aplicação utiliza JDBC PostgreSQL e a própria autenticação JWT, sem Supabase Auth. Como a Data API do Supabase não é usada, desative-a no projeto remoto antes de expor a API Spring. A migração V2 habilita RLS e remove grants dos papéis de API nas tabelas de domínio; a V3 habilita RLS na tabela de histórico do Flyway.
 2. **Render:** criar um Web Service Docker, ativar `SPRING_PROFILES_ACTIVE=prod` e configurar `DATABASE_URL` como URL JDBC, `DATABASE_USER`, `DATABASE_PASSWORD`, `JWT_SECRET` e `CORS_ORIGIN` nas configurações seguras do serviço. Configurar o administrador inicial com `ADMIN_EMAIL` e `ADMIN_PASSWORD`. Não inclua senhas na URL JDBC nem em arquivos versionados.
 3. **TLS do banco:** configurar `sslmode=verify-full` e fornecer ao driver o certificado raiz correto do Supabase por `sslrootcert` ou mecanismo equivalente seguro. Confirmar a disponibilidade do mecanismo de arquivo/certificado no plano escolhido; `sslmode=require` cifra, mas não valida a identidade do servidor. Testar com o certificado real antes de considerar a conexão pronta.
 4. **Vercel:** configurar a raiz do projeto como `frontend/` e definir `API_BASE_URL` na compilação com a URL HTTPS da API, terminada em `/api`. Configurar na API o `CORS_ORIGIN` com a origem exata da interface, sem barra final.
@@ -20,7 +20,7 @@ O código foi enviado ao repositório público `paulfms/zipcoder` sem segredos o
 
 ## Pontos que permanecem abertos
 
-- O limitador atual é em memória, por instância, e usa o endereço da conexão. Atrás do proxy do Render, ele pode agrupar usuários. Não confiar em cabeçalhos encaminhados sem estabelecer e testar a cadeia de proxies confiáveis ou uma proteção equivalente no ingresso.
+- O limitador é em memória e por instância. Com `TRUST_RENDER_PROXY=true`, usa `CF-Connecting-IP` apenas no serviço web público do Render, onde a plataforma informa que o cabeçalho é sobrescrito pelo proxy. No padrão, usa o endereço da conexão e ignora cabeçalhos enviados pelo cliente. Validar o comportamento contra falsificação no serviço publicado; não ativar essa opção em outros ambientes sem validar seu proxy.
 - A alteração da senha invalida os tokens anteriores da conta. O logout remove o token do navegador, mas não o revoga no servidor; definir a política de sessão adequada antes de expor a aplicação.
 - O plano gratuito do Render pode adormecer após inatividade. Testar a retomada da API e do Swagger conforme as condições do plano vigente.
 - O Render aceita fonte em repositório Git ou imagem publicada em um registro acessível; a Vercel também oferece deploy a partir do CLI. Publicar uma imagem ou enviar o código a um provedor continua sendo uma ação separada, a realizar somente na etapa de deploy acordada com o usuário.
