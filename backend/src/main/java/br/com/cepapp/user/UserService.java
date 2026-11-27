@@ -1,0 +1,14 @@
+package br.com.cepapp.user;
+import br.com.cepapp.common.ApiException; import br.com.cepapp.security.JwtService; import java.util.Locale; import org.springframework.http.HttpStatus; import org.springframework.security.crypto.password.PasswordEncoder; import org.springframework.stereotype.Service; import org.springframework.transaction.annotation.Transactional;
+@Service public class UserService {
+ private final UserRepository users; private final PasswordEncoder passwords; private final JwtService jwt; private final br.com.cepapp.address.AddressRepository addresses;
+ public UserService(UserRepository users,PasswordEncoder passwords,JwtService jwt,br.com.cepapp.address.AddressRepository addresses){this.users=users;this.passwords=passwords;this.jwt=jwt;this.addresses=addresses;}
+ private void validatePasswordBytes(String password){if(password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>72)throw new ApiException(HttpStatus.BAD_REQUEST,"A senha deve ter no máximo 72 bytes em UTF-8.");}
+ private String email(String e){return e.trim().toLowerCase(Locale.ROOT);}
+ @Transactional public UserDtos.View register(UserDtos.Register dto){validatePasswordBytes(dto.password()); String email=email(dto.email()); if(users.existsByEmail(email))throw new ApiException(HttpStatus.CONFLICT,"E-mail já cadastrado."); User u=new User();u.setName(dto.name().trim());u.setEmail(email);u.setPassword(passwords.encode(dto.password()));return UserDtos.View.of(users.save(u));}
+ public UserDtos.Token login(UserDtos.Login dto){if(dto.password().getBytes(java.nio.charset.StandardCharsets.UTF_8).length>72)throw new ApiException(HttpStatus.UNAUTHORIZED,"E-mail ou senha inválidos."); User u=users.findByEmail(email(dto.email())).filter(x->passwords.matches(dto.password(),x.getPassword())).orElseThrow(()->new ApiException(HttpStatus.UNAUTHORIZED,"E-mail ou senha inválidos."));return new UserDtos.Token(jwt.issue(u.getId(),u.getPassword()),UserDtos.View.of(u));}
+ public User get(Long id){return users.findById(id).orElseThrow(()->new ApiException(HttpStatus.NOT_FOUND,"Usuário não encontrado."));}
+ public User authorized(Long actor,Long target){User a=get(actor); if(a.getRole()!=Role.ADMIN && !actor.equals(target))throw new ApiException(HttpStatus.FORBIDDEN,"Acesso negado.");return get(target);}
+ @Transactional public UserDtos.View update(Long actor,Long id,UserDtos.Update dto){User u=authorized(actor,id);String e=email(dto.email());users.findByEmail(e).filter(other->!other.getId().equals(id)).ifPresent(other->{throw new ApiException(HttpStatus.CONFLICT,"E-mail já cadastrado.");});u.setName(dto.name().trim());u.setEmail(e);if(dto.password()!=null && !dto.password().isBlank()){validatePasswordBytes(dto.password());u.setPassword(passwords.encode(dto.password()));}return UserDtos.View.of(users.save(u));}
+ @Transactional public void delete(Long actor,Long id){User u=authorized(actor,id); addresses.deleteByUserId(id); users.delete(u);}
+}

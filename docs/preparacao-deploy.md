@@ -1,0 +1,33 @@
+# Preparação para Vercel, Render e Supabase
+
+Este arquivo descreve a direção planejada. O ambiente de desenvolvimento continua local; nenhuma conta, banco remoto, imagem pública ou deploy é criado por estas instruções. O usuário autorizou o envio inicial do código ao GitHub sem segredos ou arquivos `.env`; o envio ainda não foi confirmado.
+
+## O que já está no projeto
+
+- Angular em `frontend/`, com `API_BASE_URL` definida durante o build e `vercel.json` para navegação da SPA. Sem a variável, usa `/api` e o proxy local.
+- API em `backend/`, empacotada em Docker. O perfil `prod` obtém as credenciais do ambiente, usa Flyway e valida o schema com JPA.
+- Migração inicial em `backend/src/main/resources/db/migration/`. Ela se destina a um **banco vazio**; dados existentes exigem uma estratégia de migração própria.
+- Swagger UI na própria API, em `/swagger-ui/index.html`; especificação em `/v3/api-docs`.
+
+## Informações a definir na etapa de deploy
+
+1. **Supabase:** criar ou selecionar um projeto de teste e copiar os dados de conexão do painel **Connect**. Para uma API persistente em rede IPv4, consultar a opção *Session pooler*. Copiar host, porta e usuário fornecidos pelo painel; não tentar montar o endereço a partir da região. A aplicação utiliza JDBC PostgreSQL e a própria autenticação JWT, sem Supabase Auth. Como a Data API do Supabase não é usada, desative-a no projeto remoto antes de expor a API Spring. A migração V2 habilita RLS e remove grants dos papéis de API nas tabelas de domínio; ela não altera a tabela de histórico do Flyway, portanto a Data API não deve ficar ativa para este projeto.
+2. **Render:** criar um Web Service Docker, ativar `SPRING_PROFILES_ACTIVE=prod` e configurar `DATABASE_URL` como URL JDBC, `DATABASE_USER`, `DATABASE_PASSWORD`, `JWT_SECRET` e `CORS_ORIGIN` nas configurações seguras do serviço. Configurar o administrador inicial com `ADMIN_EMAIL` e `ADMIN_PASSWORD`. Não inclua senhas na URL JDBC nem em arquivos versionados.
+3. **TLS do banco:** configurar `sslmode=verify-full` e fornecer ao driver o certificado raiz correto do Supabase por `sslrootcert` ou mecanismo equivalente seguro. Confirmar a disponibilidade do mecanismo de arquivo/certificado no plano escolhido; `sslmode=require` cifra, mas não valida a identidade do servidor. Testar com o certificado real antes de considerar a conexão pronta.
+4. **Vercel:** configurar a raiz do projeto como `frontend/` e definir `API_BASE_URL` na compilação com a URL HTTPS da API, terminada em `/api`. Configurar na API o `CORS_ORIGIN` com a origem exata da interface, sem barra final.
+5. **Validação:** executar primeiro os testes locais, criar o ambiente remoto e verificar migração, inicialização, Swagger, login, permissões, CRUD e ViaCEP com dados fictícios. Depois verificar as diferenças entre IP do cliente e IP do proxy, inclusive respostas `429` e CORS.
+
+## Pontos que permanecem abertos
+
+- O limitador atual é em memória, por instância, e usa o endereço da conexão. Atrás do proxy do Render, ele pode agrupar usuários. Não confiar em cabeçalhos encaminhados sem estabelecer e testar a cadeia de proxies confiáveis ou uma proteção equivalente no ingresso.
+- A alteração da senha invalida os tokens anteriores da conta. O logout remove o token do navegador, mas não o revoga no servidor; definir a política de sessão adequada antes de expor a aplicação.
+- O plano gratuito do Render pode adormecer após inatividade. Testar a retomada da API e do Swagger conforme as condições do plano vigente.
+- O Render aceita fonte em repositório Git ou imagem publicada em um registro acessível; a Vercel também oferece deploy a partir do CLI. Publicar uma imagem ou enviar o código a um provedor continua sendo uma ação separada, a realizar somente na etapa de deploy acordada com o usuário.
+
+## Referências oficiais
+
+- [Render: serviços web](https://render.com/docs/web-services)
+- [Render: deploy a partir de imagem Docker](https://render.com/docs/deploying-an-image)
+- [Vercel: deploy pelo CLI](https://vercel.com/docs/cli/deploying-from-cli)
+- [Supabase: conexão ao PostgreSQL e SSL](https://supabase.com/docs/guides/database/connecting-to-postgres)
+- [Supabase: segurança da Data API](https://supabase.com/docs/guides/api/securing-your-api)
