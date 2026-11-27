@@ -14,9 +14,9 @@ Este documento pode ser versionado para registrar o contexto do projeto e o uso 
 - Testes: JUnit, Mockito, DataJpaTest e MockMvc; os resultados são verificados novamente na execução da suíte em Java 25.
 - Erros: `GlobalExceptionHandler` e handlers de autenticação/autorização em `SecurityConfig`.
 
-## Direção de deploy acordada, ainda não publicada
+## Deploy acordado, em andamento
 
-- Angular na Vercel; API Java e Swagger no Render gratuito; PostgreSQL no Supabase.
+- Angular publicado na Vercel; serviço da API criado no Render gratuito; PostgreSQL no Supabase ainda precisa ser conectado e validado.
 - Não adicionar Nginx ao projeto, nem à configuração local nem ao deploy planejado.
 - Manter Spring Security e autenticação própria, sem Supabase Auth.
 - Rate limit em memória, adequado a uma instância de avaliação; não é distribuído e reinicia com o processo.

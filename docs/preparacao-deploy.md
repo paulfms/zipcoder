@@ -1,11 +1,11 @@
 # Preparação para Vercel, Render e Supabase
 
-Este arquivo descreve a direção planejada. O ambiente de desenvolvimento continua local; nenhuma conta, banco remoto, imagem pública ou deploy é criado por estas instruções. O código foi enviado ao repositório público `paulfms/zipcoder` sem segredos ou arquivos `.env` reais.
+O código foi enviado ao repositório público `paulfms/zipcoder` sem segredos ou arquivos `.env` reais. O frontend está publicado na Vercel. O serviço `zipcoder-api` foi criado no Render e o projeto `Global-IT` existe no Supabase, mas a conexão entre eles e o fluxo completo ainda precisam ser configurados e validados. O ambiente local continua disponível.
 
 ## O que já está no projeto
 
 - Angular em `frontend/`, com `API_BASE_URL` definida durante o build e `vercel.json` para navegação da SPA. Sem a variável, usa `/api` e o proxy local.
-- Não há Nginx na configuração do projeto: a Vercel servirá o build do Angular e o Render executará a API diretamente.
+- Não há Nginx na configuração do projeto: a Vercel serve o build do Angular e o Render executará a API diretamente.
 - API em `backend/`, empacotada em Docker. O perfil `prod` obtém as credenciais do ambiente, usa Flyway e valida o schema com JPA.
 - Migração inicial em `backend/src/main/resources/db/migration/`. Ela se destina a um **banco vazio**; dados existentes exigem uma estratégia de migração própria.
 - Swagger UI na própria API, em `/swagger-ui/index.html`; especificação em `/v3/api-docs`.

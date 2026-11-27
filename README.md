@@ -4,7 +4,7 @@ Aplicação fullstack para cadastrar usuários e organizar endereços com consul
 
 A busca pelo CEP é feita pela API usando o **ViaCEP**. Depois da consulta, a pessoa pode conferir os dados, informar o número e salvar o endereço em sua conta.
 
-> **Status:** a aplicação está pronta para execução local com Docker. A publicação na Vercel, no Render e no Supabase está planejada e ainda precisa ser configurada e validada.
+> **Status:** a aplicação funciona localmente com Docker. O frontend está publicado na [Vercel](https://zipcoder-five.vercel.app); a API no Render e a conexão ao Supabase ainda estão em configuração. O fluxo completo remoto ainda não foi validado.
 
 ## Funcionalidades
 
@@ -44,7 +44,7 @@ flowchart LR
 
 No ambiente local, o Docker Compose inicia três serviços: **frontend** com o servidor de desenvolvimento do Angular, **API** e **PostgreSQL**. O proxy de desenvolvimento do Angular encaminha as chamadas `/api` para o backend, e o banco mantém seus dados em um volume Docker. O servidor de desenvolvimento é usado apenas localmente; na publicação, os arquivos compilados do frontend serão servidos pela Vercel.
 
-A arquitetura prevista para publicação usa **Vercel** para servir o build do frontend, **Render** para executar a API e disponibilizar o Swagger e **Supabase** para o PostgreSQL. O projeto não inclui Nginx no ambiente local ou no deploy planejado. A aplicação utiliza sua própria autenticação, sem Supabase Auth. Os detalhes e as verificações pendentes estão em [docs/preparacao-deploy.md](docs/preparacao-deploy.md).
+A arquitetura de publicação usa **Vercel** para servir o build do frontend, **Render** para executar a API e disponibilizar o Swagger e **Supabase** para o PostgreSQL. O projeto não inclui Nginx no ambiente local ou no deploy. A aplicação utiliza sua própria autenticação, sem Supabase Auth. A API e o banco remoto ainda não foram integrados; os detalhes e as verificações pendentes estão em [docs/preparacao-deploy.md](docs/preparacao-deploy.md).
 
 ## Executar localmente
 
