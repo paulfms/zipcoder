@@ -1,6 +1,6 @@
 # Preparação para Vercel, Render e Supabase
 
-O código foi enviado ao repositório público `paulfms/zipcoder` sem segredos ou arquivos `.env` reais. O frontend está publicado na Vercel; a API está ativa no Render e conectada ao projeto `Global-IT` no Supabase. O fluxo completo remoto ainda precisa ser validado. O ambiente local continua disponível.
+O código foi enviado ao repositório público `paulfms/zipcoder` sem segredos ou arquivos `.env` reais. O frontend está publicado na Vercel; a API está ativa no Render e conectada ao projeto `Global-IT` no Supabase. O fluxo da API foi testado remotamente com a collection Postman; a validação completa da interface e de acessos simultâneos continua pendente. O ambiente local continua disponível.
 
 ## O que já está no projeto
 
@@ -20,7 +20,7 @@ O código foi enviado ao repositório público `paulfms/zipcoder` sem segredos o
 
 ## Pontos que permanecem abertos
 
-- O limitador é em memória e por instância. Com `TRUST_RENDER_PROXY=true`, usa `CF-Connecting-IP` apenas no serviço web público do Render, onde a plataforma informa que o cabeçalho é sobrescrito pelo proxy. No padrão, usa o endereço da conexão e ignora cabeçalhos enviados pelo cliente. Validar o comportamento contra falsificação no serviço publicado; não ativar essa opção em outros ambientes sem validar seu proxy.
+- O limitador é em memória e por instância. Com `TRUST_RENDER_PROXY=true`, usa `CF-Connecting-IP` apenas no serviço web público do Render, onde a plataforma informa que o cabeçalho é sobrescrito pelo proxy. No padrão, usa o endereço da conexão e ignora cabeçalhos enviados pelo cliente. Em teste remoto com uma origem, alterações de `X-Forwarded-For` não evitaram o limite de login; tentativas de forjar `CF-Connecting-IP` receberam 403 no ingresso. Uma amostra durante a troca de versão apresentou resultado inconsistente; faltam testes com origens diferentes e durante deploy. Não ativar essa opção em outros ambientes sem validar seu proxy.
 - A alteração da senha invalida os tokens anteriores da conta. O logout remove o token do navegador, mas não o revoga no servidor; definir a política de sessão adequada antes de expor a aplicação.
 - O plano gratuito do Render pode adormecer após inatividade. Testar a retomada da API e do Swagger conforme as condições do plano vigente.
 - O Render aceita fonte em repositório Git ou imagem publicada em um registro acessível; a Vercel também oferece deploy a partir do CLI. Publicar uma imagem ou enviar o código a um provedor continua sendo uma ação separada, a realizar somente na etapa de deploy acordada com o usuário.

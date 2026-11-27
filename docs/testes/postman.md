@@ -1,6 +1,6 @@
 # Testes da API com Postman
 
-Em 27/11/2026, a collection **zipcoder — testes locais** foi executada contra a API em `http://localhost:8080/api`, usando o Postman CLI 1.94.0. O resultado foi **14 requisições executadas e 21 verificações aprovadas**, sem falhas. A consulta de CEP e o salvamento de endereço utilizaram o ViaCEP real.
+Em 27/11/2026, a collection **zipcoder — testes locais** foi executada usando o Postman CLI 1.94.0, tanto contra `http://localhost:8080/api` quanto contra `https://zipcoder-api.onrender.com/api`. Em cada ambiente, foram **14 requisições e 21 verificações aprovadas**, sem falhas. A consulta de CEP e o salvamento de endereço utilizaram o ViaCEP real. No ambiente remoto, o usuário e o endereço temporários também foram removidos ao final.
 
 | Cenário | Resultado esperado |
 | --- | --- |
@@ -25,6 +25,12 @@ Com o [Postman CLI instalado](https://learning.postman.com/docs/postman-cli/post
 
 ```bash
 postman collection run docs/testes/zipcoder.postman_collection.json --no-report-events
+```
+
+Para o ambiente remoto de avaliação, substitua o endereço sem alterar a collection:
+
+```bash
+postman collection run docs/testes/zipcoder.postman_collection.json --env-var 'baseUrl=https://zipcoder-api.onrender.com/api' --no-report-events
 ```
 
 O resultado acima corresponde à execução pelo CLI. Capturas de tela da interface do Postman ainda não foram adicionadas.

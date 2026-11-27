@@ -183,7 +183,7 @@ Para desenvolvimento com o backend rodando em `localhost:8080`, use `npm start`.
 
 ### Postman
 
-A collection [zipcoder — testes locais](docs/testes/zipcoder.postman_collection.json) também está disponível no workspace **Global IT** do Postman. Ela exercita autenticação, autorização, CEP e operações de endereço usando uma conta temporária. Em 27/11/2026, a execução local com Postman CLI concluiu **14 requisições e 21 verificações, sem falhas**. Consulte o [registro dos testes](docs/testes/postman.md) para conhecer os cenários e repetir a execução.
+A collection [zipcoder — testes locais](docs/testes/zipcoder.postman_collection.json) também está disponível no workspace **Global IT** do Postman. Ela exercita autenticação, autorização, CEP e operações de endereço usando uma conta temporária. Em 27/11/2026, as execuções local e remota com Postman CLI concluíram, cada uma, **14 requisições e 21 verificações, sem falhas**. Consulte o [registro dos testes](docs/testes/postman.md) para conhecer os cenários e repetir a execução.
 
 ### Sem Docker
 

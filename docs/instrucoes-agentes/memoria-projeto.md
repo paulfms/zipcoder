@@ -21,7 +21,7 @@ Desenvolver a prova fullstack de usuários e endereços: Java, Spring Boot, JPA,
 - Em 27/11/2026, 15 testes do backend e a compilação Angular passaram; as migrações V1/V2 e a proteção separada do histórico foram testadas em PostgreSQL descartável. Verifique novamente após alterações.
 - Rate limit é local por processo. No serviço web público do Render, `TRUST_RENDER_PROXY=true` ativa o uso de `CF-Connecting-IP`; validar contra falsificação no ambiente remoto. Uma troca de senha invalida os tokens anteriores; o logout ainda não revoga tokens no servidor.
 - O frontend foi publicado na Vercel em `https://zipcoder-five.vercel.app`; a API `zipcoder-api` está ativa no Render, com deploy automático desligado, e conectada ao projeto Supabase `Global-IT`. A conexão usa TLS com validação de certificado e TLS 1.2, configurado no Render após erros de negociação. O usuário informou ter desativado a Data API. A validação completa da aplicação publicada ainda está em andamento.
-- O workspace Global IT no Postman recebeu a collection `zipcoder — testes locais`. Em 27/11/2026, a versão local da collection foi executada pelo Postman CLI: 14 requisições e 21 verificações passaram. As capturas da interface do Postman ainda estão pendentes.
+- O workspace Global IT no Postman recebeu a collection `zipcoder — testes locais`. Em 27/11/2026, a collection foi executada pelo Postman CLI nas APIs local e remota: 14 requisições e 21 verificações passaram em cada ambiente. As capturas da interface do Postman ainda estão pendentes.
 - O repositório público `paulfms/zipcoder` recebeu o código e o README; alterações posteriores devem ser verificadas antes de nova publicação.
 
 ## Referências locais
