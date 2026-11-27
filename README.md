@@ -1,59 +1,123 @@
-# zipcoder — fullstack
+# zipcoder
 
-Aplicação para cadastro de usuários e endereços, com consulta de CEP pelo ViaCEP. O backend usa Java 25, Spring Boot, Spring Security, JWT, JPA e PostgreSQL; o frontend é uma SPA Angular.
+Aplicação fullstack para cadastrar usuários e organizar endereços com consulta de CEP. O projeto foi desenvolvido como uma prova técnica e reúne uma API REST em Java com uma interface Angular.
 
-## Publicação planejada
+A busca pelo CEP é feita pela API usando o **ViaCEP**. Depois da consulta, a pessoa pode conferir os dados, informar o número e salvar o endereço em sua conta.
 
-O frontend pode ser compilado para Vercel, a API Docker para Render e o banco PostgreSQL para Supabase. Esta configuração não significa que os serviços já estejam publicados.
+> **Status:** a aplicação está pronta para execução local com Docker. A publicação na Vercel, no Render e no Supabase está planejada e ainda precisa ser configurada e validada.
 
-- Configure `API_BASE_URL` no ambiente de build da Vercel com a URL HTTPS pública da API terminada em `/api`. Esse valor é público e não deve conter segredos. Para desenvolvimento local, omita-a e use o proxy `/api`.
-- No backend, ative `SPRING_PROFILES_ACTIVE=prod` e configure `DATABASE_URL` (JDBC), `DATABASE_USER`, `DATABASE_PASSWORD`, `JWT_SECRET` e `CORS_ORIGIN` nas variáveis seguras da hospedagem. Configure TLS com verificação de certificado para o PostgreSQL hospedado. O perfil de produção executa as migrações Flyway e valida o esquema. A migração inicial é para um esquema vazio; não aplique a um banco existente sem planejar e testar a migração dos dados.
-- Swagger UI: `/swagger-ui/index.html`; OpenAPI: `/v3/api-docs`. O esquema Bearer aceita um JWT de login. Os endpoints de login e cadastro são públicos; os demais continuam sujeitos às suas permissões.
-- O Render gratuito pode demorar no primeiro acesso após inatividade, inclusive ao abrir a documentação Swagger.
-- O rate limit atual é local por instância e reinicia com o processo. Ele usa o endereço da conexão, portanto não identifica usuários corretamente atrás do proxy do Render; não publique até configurar e testar uma identificação de cliente confiável ou uma proteção equivalente na entrada da API.
-- Nunca inclua senhas, chaves JWT, tokens ou arquivos `.env` reais no repositório. O banco de demonstração não deve conter dados pessoais reais.
+## Funcionalidades
 
-## Executar com Docker (recomendado)
+- Cadastro de conta, login e edição de perfil.
+- Cadastro, consulta, edição e exclusão de usuários e endereços.
+- Consulta de CEP no ViaCEP, preenchimento do formulário e validação ao salvar.
+- Autenticação com JWT e senhas armazenadas com BCrypt.
+- Perfis **ADMIN** e **USER**, com acesso restrito aos próprios dados para usuários comuns.
+- Listagens com paginação e ordenação.
+- Documentação interativa da API com Swagger UI.
+- Testes unitários, de repositório e de integração para o backend.
 
-Pré-requisitos: Docker Desktop (ou Docker Engine) em execução e Docker Compose. A primeira execução baixa as imagens e dependências e pode demorar alguns minutos.
+Um usuário pode ter vários endereços. O administrador pode gerenciar as contas e os endereços de todos os usuários.
 
-Na raiz do projeto:
+## Tecnologias e ferramentas
+
+| Camada | Tecnologias | Responsabilidade |
+| --- | --- | --- |
+| Frontend | Angular 20, TypeScript, HTML e CSS | Interface e consumo da API REST |
+| Backend | Java 25, Spring Boot 3.4, Maven | Endpoints e regras de negócio |
+| Segurança | Spring Security, JWT e BCrypt | Autenticação, autorização e proteção de senhas |
+| Persistência | Spring Data JPA, Hibernate e PostgreSQL 16 | Armazenamento de usuários e endereços |
+| Integração | ViaCEP | Consulta e validação do CEP |
+| Documentação | Springdoc OpenAPI e Swagger UI | Exploração e teste dos endpoints |
+| Testes | JUnit, Mockito, MockMvc e H2 | Validação de serviços, repositório e API |
+| Infraestrutura | Docker, Docker Compose, Nginx e Flyway | Execução local, publicação do frontend e migrações |
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    navegador["Navegador"] --> frontend["Angular"]
+    frontend -->|"API REST + JWT"| backend["Spring Boot"]
+    backend -->|"JPA"| banco[("PostgreSQL")]
+    backend -->|"Consulta de CEP"| viacep["ViaCEP"]
+```
+
+No ambiente local, o Docker Compose inicia três serviços: **frontend** com Nginx, **API** e **PostgreSQL**. O Nginx encaminha as chamadas `/api` para o backend, e o banco mantém seus dados em um volume Docker.
+
+A arquitetura prevista para publicação usa **Vercel** para o frontend, **Render** para a API e o Swagger e **Supabase** para o PostgreSQL. A aplicação utiliza sua própria autenticação, sem Supabase Auth. Os detalhes e as verificações pendentes estão em [docs/preparacao-deploy.md](docs/preparacao-deploy.md).
+
+## Executar localmente
+
+### Pré-requisitos
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) ou Docker Engine com Compose, em execução.
+- Conexão com a internet para baixar dependências e consultar o ViaCEP.
+- Portas `4200` e `8080` disponíveis.
+
+### 1. Obter e iniciar o projeto
 
 ```bash
+git clone https://github.com/paulfms/zipcoder.git
+cd zipcoder
 docker compose up --build -d
 ```
 
-Acesse [http://localhost:4200](http://localhost:4200). A API está disponível em [http://localhost:8080/api](http://localhost:8080/api). O PostgreSQL é acessível apenas pelos containers, e seus dados ficam em um volume Docker.
+A primeira inicialização pode demorar, pois o Docker baixa as imagens e compila a aplicação. Confira os serviços com:
 
-A conta administrativa inicial para **uso local** é:
+```bash
+docker compose ps
+```
+
+### 2. Acessar a aplicação
+
+| Recurso | Endereço local |
+| --- | --- |
+| Aplicação Angular | [http://localhost:4200](http://localhost:4200) |
+| Swagger UI | [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html) |
+| Especificação OpenAPI | [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs) |
+
+O Compose cria, na primeira inicialização, uma conta administrativa **exclusiva para demonstração local**:
 
 - E-mail: `admin@exemplo.com`
 - Senha: `admin12345`
 
-Para alterar essas configurações antes da primeira inicialização, crie um arquivo `.env` local e defina `DATABASE_PASSWORD`, `JWT_SECRET`, `ADMIN_NAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` conforme necessário, incluindo uma chave JWT de pelo menos 32 bytes. Esse arquivo é ignorado e não deve ser publicado. O administrador é criado apenas se o e-mail configurado ainda não existir; alterar as variáveis depois não muda uma conta já criada. Nunca use as credenciais ou a chave de exemplo em um ambiente público.
+Também é possível criar uma conta comum pela tela de cadastro. Na tela **Endereços**, informe o CEP, selecione **Buscar CEP**, confira os campos e salve o endereço.
+
+Essas credenciais e a chave JWT padrão do Compose são públicas e servem somente para desenvolvimento local. Para personalizá-las, configure `DATABASE_PASSWORD`, `JWT_SECRET`, `ADMIN_NAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` no ambiente local antes da primeira inicialização. A chave JWT deve ter pelo menos 32 bytes. Um arquivo `.env` local é ignorado pelo Git e não deve ser publicado.
+
+O administrador inicial é criado somente se o e-mail configurado ainda não existir; alterar as variáveis posteriormente não altera uma conta já criada.
+
+### Parar a aplicação
 
 ```bash
-docker compose up --build -d
-```
-
-Para acompanhar os serviços ou encerrá-los, preservando os dados:
-
-```bash
-docker compose ps
-docker compose logs -f api
 docker compose down
 ```
 
-`docker compose down -v` também exclui o volume e **apaga todos os dados**.
+Esse comando preserva o volume do banco. Para acompanhar a API, use `docker compose logs -f api`. O comando `docker compose down -v` **remove o volume e apaga os dados locais**.
 
-## Como usar
+## API e Swagger
 
-1. Entre com a conta administrativa ou crie uma conta comum na tela de cadastro.
-2. Em **Endereços**, selecione **Novo endereço**, informe o CEP e clique em **Buscar CEP**. Confira os campos, informe o número e salve.
-3. O administrador também pode gerenciar usuários e todos os endereços. Na lista de usuários, o ID permite associar um endereço a outra conta. Um usuário comum acessa apenas seus próprios dados e endereços.
-4. Clique em **Perfil** para editar seus dados. A exclusão de um usuário também exclui seus endereços.
+A documentação interativa está disponível no [Swagger UI local](http://localhost:8080/swagger-ui/index.html). Para testar os endpoints protegidos:
 
-O CEP é validado quanto ao formato e à existência no ViaCEP ao salvar, e armazenado com oito dígitos. A consulta depende da disponibilidade e do acesso de rede ao ViaCEP. Os campos retornados podem ser ajustados no formulário, inclusive quando o serviço não informa logradouro ou bairro.
+1. Em **Autenticação**, abra `POST /api/auth/login` e clique em **Try it out**.
+2. Informe as credenciais da conta e execute a requisição.
+3. Copie o valor de `token` retornado, clique em **Authorize** e informe o token.
+4. Teste as operações de **Usuários**, **Endereços** e **CEP**. O botão Authorize não altera as permissões da conta.
+
+| Método | Endpoint | Descrição | Acesso |
+| --- | --- | --- | --- |
+| `POST` | `/api/auth/register` | Cadastra uma conta comum | Público |
+| `POST` | `/api/auth/login` | Retorna um JWT e os dados do usuário | Público |
+| `GET` | `/api/users/me` | Consulta a conta autenticada | Autenticado |
+| `GET`, `POST` | `/api/users` | Lista ou cria usuários | Admin |
+| `GET`, `PUT`, `DELETE` | `/api/users/{id}` | Consulta, atualiza ou exclui uma conta | Admin ou próprio usuário |
+| `GET`, `POST` | `/api/addresses` | Lista ou cadastra endereços | Autenticado |
+| `GET`, `PUT`, `DELETE` | `/api/addresses/{id}` | Consulta, atualiza ou exclui um endereço | Admin ou proprietário |
+| `GET` | `/api/cep/{cep}` | Consulta um CEP no ViaCEP | Autenticado |
+
+As listagens aceitam `page` (a partir de zero), `size` (1 a 100), `sort` e `direction` (`asc` ou `desc`). Usuários podem ser ordenados por `name`, `email` ou `createdAt`; endereços, por `createdAt`, `city`, `cep`, `name` ou `email` — os dois últimos referem-se ao usuário associado.
+
+O CEP é armazenado com oito dígitos. As senhas devem ter de 8 a 72 caracteres e, no máximo, 72 bytes em UTF-8. O Swagger apresenta os campos, exemplos e códigos de resposta de cada operação.
 
 ## Esquema do banco de dados
 
@@ -82,48 +146,13 @@ erDiagram
     }
 ```
 
-Um usuário pode ter nenhum ou vários endereços; cada endereço pertence a um usuário. O e-mail é único e a senha é armazenada como hash BCrypt. A tabela `flyway_schema_history` é usada pelo Flyway para controlar as migrações e não representa uma entidade de negócio. A descrição completa das colunas, das regras e das migrações está em [docs/esquema-banco.md](docs/esquema-banco.md).
+Um usuário pode ter zero ou vários endereços; cada endereço pertence a um usuário. O e-mail é único e a senha é armazenada como hash. A tabela de infraestrutura `flyway_schema_history` registra as migrações e não representa uma entidade de negócio.
 
-## API
+A descrição dos tipos, restrições e migrações está em [docs/esquema-banco.md](docs/esquema-banco.md).
 
-Todos os endpoints, exceto registro e login, exigem `Authorization: Bearer <token>`. O token dura 8 horas por padrão e fica armazenado na sessão do navegador.
+## Testes e desenvolvimento
 
-| Método | Rota | Uso |
-| --- | --- | --- |
-| POST | `/api/auth/register` | Cadastro público de usuário comum: `name`, `email`, `password` |
-| POST | `/api/auth/login` | Login: `email`, `password`; retorna token e usuário |
-| GET | `/api/users/me` | Dados da conta autenticada |
-| GET, POST | `/api/users` | Listar ou criar usuários (admin) |
-| GET, PUT, DELETE | `/api/users/{id}` | Consultar, alterar ou excluir usuário (admin ou próprio usuário) |
-| GET, POST | `/api/addresses` | Listar ou criar endereços |
-| GET, PUT, DELETE | `/api/addresses/{id}` | Consultar, alterar ou excluir endereço autorizado |
-| GET | `/api/cep/{cep}` | Consultar CEP no ViaCEP |
-
-Na criação e edição de usuário, use `name`, `email` e `password`; na edição a senha é opcional. Senhas devem ter de 8 a 72 caracteres e, no máximo, 72 bytes em UTF-8; caracteres acentuados podem ocupar mais de um byte. Endereços usam `cep`, `street`, `number`, `complement`, `neighborhood`, `city`, `state` e `userId` opcional. Para usuário comum, `userId` deve ser omitido ou ser o próprio ID. Endereços criados sem `userId` pertencem à conta autenticada.
-
-As listagens aceitam `page` (começa em 0), `size` (1 a 100), `sort` e `direction` (`asc` ou `desc`). Os campos de ordenação de usuários são `name`, `email` e `createdAt`; os de endereços são `createdAt`, `city`, `cep`, `name` e `email`, sendo os dois últimos referentes ao usuário associado. Por exemplo:
-
-```bash
-curl -X POST http://localhost:8080/api/auth/login \
-  -H 'Content-Type: application/json' \
-  -d '{"email":"admin@exemplo.com","password":"admin12345"}'
-# Defina ZIPCODER_TOKEN no seu terminal com o token retornado:
-curl 'http://localhost:8080/api/users?page=0&size=10&sort=name&direction=asc' \
-  -H "Authorization: Bearer ${ZIPCODER_TOKEN}"
-```
-
-## Documentação interativa (Swagger)
-
-Com a aplicação local em execução, acesse [Swagger UI](http://localhost:8080/swagger-ui/index.html). O documento OpenAPI em JSON está em [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs).
-
-1. Abra **Autenticação → POST /api/auth/login**, selecione **Try it out**, informe e-mail e senha e clique em **Execute**.
-2. Copie apenas o valor de `token` retornado. Clique em **Authorize**, cole o token no campo Bearer e confirme.
-3. As operações protegidas podem ser testadas nas seções **Usuários**, **Endereços** e **CEP**. A documentação informa permissões, parâmetros, exemplos e respostas de erro; o botão Authorize não altera as permissões da conta.
-4. Para testar o perfil comum, crie uma conta em **POST /api/auth/register**, faça login com essa conta e substitua o token no Authorize.
-
-A pesquisa de CEP e as gravações de endereço fazem chamadas ao ViaCEP e exigem conexão externa. A resposta `429` indica limitação temporária de requisições. No ambiente local por Docker, chamadas via Nginx podem compartilhar o mesmo endereço de origem na API; o comportamento atrás do proxy do Render ainda deverá ser confirmado antes de uma publicação.
-
-## Testes
+### Backend
 
 Com Java 25 e Maven instalados:
 
@@ -132,20 +161,57 @@ cd backend
 mvn test
 ```
 
-Ou, sem instalar Java/Maven, usando uma imagem Docker:
+Ou execute os testes com Docker, a partir da raiz do projeto:
 
 ```bash
 docker run --rm -v "$PWD/backend:/app" -w /app maven:3.9-eclipse-temurin-25 mvn test
 ```
 
-Os testes usam H2 em memória e simulam o ViaCEP, cobrindo serviço, repositório, autenticação, autorização e endpoints principais. Para compilar o frontend localmente, instale Node.js 20.19+, 22.12+ ou 24 e execute `cd frontend && npm ci && npm run build`.
+A suíte padrão usa H2 em memória e simula o ViaCEP. Ela cobre serviços, repositório, autenticação, autorização, limite de requisições e endpoints principais. As migrações específicas de PostgreSQL devem ser validadas em um banco descartável.
 
-Os testes também podem ser executados com PostgreSQL 16 isolado. **Use exclusivamente um banco descartável:** `spring.jpa.hibernate.ddl-auto=create-drop` é ativado nos testes e apaga as tabelas ao iniciar e encerrar. A validação local utilizou um contêiner PostgreSQL temporário e a imagem `maven:3.9-eclipse-temurin-25`, passando a URL, usuário e senha desse banco por propriedades `spring.datasource.*` e definindo `spring.test.database.replace=none`. Não aponte esses testes para o banco do projeto ou do Supabase.
+### Frontend
 
-## Desenvolvimento sem Docker
+Com Node.js 20.19+, 22.12+ ou 24:
 
-Crie um banco PostgreSQL chamado `cep_app`, com usuário e senha `cep_app`, ou configure `DATABASE_URL`, `DATABASE_USER` e `DATABASE_PASSWORD`. No terminal do backend, configure também `JWT_SECRET` e, para criar o administrador, `ADMIN_EMAIL` e `ADMIN_PASSWORD`; execute `mvn spring-boot:run`. No terminal do frontend, execute `npm ci && npm start` e acesse `http://localhost:4200`; o proxy encaminha `/api` para `localhost:8080`.
+```bash
+cd frontend
+npm ci
+npm run build
+```
 
-## Observações
+Para desenvolvimento com o backend rodando em `localhost:8080`, use `npm start`. O proxy local encaminha `/api` para a API.
 
-Este projeto está configurado para avaliação local. Antes de disponibilizá-lo externamente, será necessário definir o ambiente de deploy e revisar segredos, HTTPS, migrações de banco, políticas de acesso e proteção de sessão. O schema é criado/atualizado automaticamente pelo Hibernate para simplificar o teste. O logout remove o token do navegador, mas não o revoga no servidor. A alteração de senha invalida os tokens anteriores da conta.
+### Sem Docker
+
+Configure um PostgreSQL e as variáveis `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD` e `JWT_SECRET` para o backend. Se desejar criar o administrador inicial, configure também `ADMIN_EMAIL` e `ADMIN_PASSWORD`. Execute `mvn spring-boot:run` em `backend/` e `npm ci && npm start` em `frontend/`.
+
+## Estrutura do projeto
+
+```text
+zipcoder/
+├── backend/                 API Spring Boot, migrações e testes
+├── frontend/                Aplicação Angular e configuração do Nginx
+├── docs/                    Esquema do banco e preparação de deploy
+├── scripts/                 Preparação local dos arquivos de deploy
+├── compose.yaml             Serviços para execução local
+├── AGENTS.md                Orientações de manutenção do projeto
+└── README.md
+```
+
+## Configuração e publicação
+
+| Variável | Uso |
+| --- | --- |
+| `DATABASE_URL` | URL JDBC do PostgreSQL |
+| `DATABASE_USER` / `DATABASE_PASSWORD` | Credenciais do banco, apenas no backend |
+| `JWT_SECRET` | Chave de assinatura dos tokens, com pelo menos 32 bytes |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Criação opcional do administrador inicial |
+| `CORS_ORIGIN` | Origem autorizada do frontend |
+| `API_BASE_URL` | URL pública da API no build do frontend; deve terminar em `/api` |
+| `SPRING_PROFILES_ACTIVE` | Use `prod` no ambiente de publicação |
+
+No perfil local, o Hibernate atualiza o schema para simplificar o desenvolvimento. No perfil `prod`, o Flyway executa as migrações e o Hibernate valida o schema; a migração inicial é destinada a um banco vazio. Nunca adicione credenciais reais, arquivos `.env`, chaves ou dados pessoais ao repositório.
+
+Antes de publicar, é necessário configurar TLS para o banco, desativar a Data API não utilizada do Supabase e validar a identificação de clientes no limitador atrás do proxy do Render. O token dura oito horas por padrão; sair remove o token do navegador, enquanto a troca de senha invalida os tokens anteriores da conta.
+
+Consulte o [plano de deploy](docs/preparacao-deploy.md) para os passos, limites e referências oficiais.
