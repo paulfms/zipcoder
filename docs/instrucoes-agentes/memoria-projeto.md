@@ -17,8 +17,8 @@ Desenvolver a prova fullstack de usuários e endereços: Java, Spring Boot, JPA,
 
 - Projeto local executado em Docker com API, PostgreSQL e frontend; dados de teste ficam no volume Docker local.
 - Swagger disponível localmente em `/swagger-ui/index.html` e OpenAPI em `/v3/api-docs`. A especificação documenta autenticação, usuários, endereços e CEP.
-- As migrações Flyway V1/V2 foram aplicadas no Supabase; a V3 protege a tabela de histórico e foi testada em PostgreSQL descartável, aguardando aplicação no deploy. A Data API deve permanecer desativada.
-- Em 27/11/2026, 15 testes do backend e a compilação Angular passaram; as migrações V1/V2/V3 e o RLS foram testados em PostgreSQL descartável. Verifique novamente após alterações.
+- As migrações Flyway V1/V2 foram aplicadas no Supabase; o RLS do histórico foi habilitado separadamente, com autorização do usuário. Não alterar `flyway_schema_history` dentro de uma migração Flyway: o bloqueio interno impede a alteração. A Data API deve permanecer desativada.
+- Em 27/11/2026, 15 testes do backend e a compilação Angular passaram; as migrações V1/V2 e a proteção separada do histórico foram testadas em PostgreSQL descartável. Verifique novamente após alterações.
 - Rate limit é local por processo. No serviço web público do Render, `TRUST_RENDER_PROXY=true` ativa o uso de `CF-Connecting-IP`; validar contra falsificação no ambiente remoto. Uma troca de senha invalida os tokens anteriores; o logout ainda não revoga tokens no servidor.
 - O frontend foi publicado na Vercel em `https://zipcoder-five.vercel.app`; a API `zipcoder-api` está ativa no Render, com deploy automático desligado, e conectada ao projeto Supabase `Global-IT`. A conexão usa TLS com validação de certificado e TLS 1.2, configurado no Render após erros de negociação. O usuário informou ter desativado a Data API. A validação completa da aplicação publicada ainda está em andamento.
 - O workspace Global IT no Postman recebeu a collection `zipcoder — testes locais`. Em 27/11/2026, a versão local da collection foi executada pelo Postman CLI: 14 requisições e 21 verificações passaram. As capturas da interface do Postman ainda estão pendentes.
