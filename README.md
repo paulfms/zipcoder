@@ -97,7 +97,12 @@ Esse comando preserva o volume do banco. Para acompanhar a API, use `docker comp
 
 ## API e Swagger
 
-A documentação interativa está disponível no [Swagger UI local](http://localhost:8080/swagger-ui/index.html). Para testar os endpoints protegidos:
+A documentação interativa está disponível nos dois ambientes:
+
+- **Produção:** [Swagger UI publicado](https://zipcoder-api.onrender.com/swagger-ui/index.html).
+- **Local:** [Swagger UI local](http://localhost:8080/swagger-ui/index.html), disponível com a aplicação em execução na sua máquina.
+
+Para testar os endpoints protegidos, use uma conta cadastrada no ambiente escolhido:
 
 1. Em **Autenticação**, abra `POST /api/auth/login` e clique em **Try it out**.
 2. Informe as credenciais da conta e execute a requisição.
