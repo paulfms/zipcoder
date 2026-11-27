@@ -1,0 +1,30 @@
+# Testes da API com Postman
+
+Em 27/11/2026, a collection **zipcoder — testes locais** foi executada contra a API em `http://localhost:8080/api`, usando o Postman CLI 1.94.0. O resultado foi **14 requisições executadas e 21 verificações aprovadas**, sem falhas. A consulta de CEP e o salvamento de endereço utilizaram o ViaCEP real.
+
+| Cenário | Resultado esperado |
+| --- | --- |
+| Acesso a uma rota protegida sem token | HTTP 401 |
+| Cadastro de conta temporária e tentativa com e-mail duplicado | HTTP 201 e 409 |
+| Login com senha inválida e login válido | HTTP 401 e 200 |
+| Consulta da própria conta e tentativa de listar usuários como usuário comum | HTTP 200 e 403 |
+| Consulta de CEP válido e CEP inválido | HTTP 200 e 400 |
+| Cadastro, consulta, edição e exclusão de endereço | HTTP 201, 200, 200 e 204 |
+| Exclusão da conta temporária | HTTP 204 |
+
+Os testes também verificam o perfil da conta, a ausência da senha na resposta, o token de login, o vínculo entre usuário e endereço e a normalização do CEP. O endereço e a conta de teste foram excluídos pela própria collection no fim da execução. Uma interrupção pode impedir a limpeza; nesse caso, remova os dados temporários manualmente.
+
+## Reproduzir no Postman
+
+1. Inicie a aplicação com `docker compose up --build -d` na raiz do projeto.
+2. Abra o workspace **Global IT** e a collection **zipcoder — testes locais**. Alternativamente, importe [zipcoder.postman_collection.json](zipcoder.postman_collection.json).
+3. Confira se a variável `baseUrl` está definida como `http://localhost:8080/api` e execute a collection inteira em ordem no Collection Runner.
+4. Confira o resultado dos testes e a exclusão dos dados temporários. O fluxo usa dados fictícios e deve ser executado somente em ambiente de testes.
+
+Com o [Postman CLI instalado](https://learning.postman.com/docs/postman-cli/postman-cli-installation/), também é possível executar a cópia versionada na raiz do projeto:
+
+```bash
+postman collection run docs/testes/zipcoder.postman_collection.json --no-report-events
+```
+
+O resultado acima corresponde à execução pelo CLI. Capturas de tela da interface do Postman ainda não foram adicionadas.

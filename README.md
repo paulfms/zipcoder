@@ -181,6 +181,10 @@ npm run build
 
 Para desenvolvimento com o backend rodando em `localhost:8080`, use `npm start`. O proxy local encaminha `/api` para a API.
 
+### Postman
+
+A collection [zipcoder — testes locais](docs/testes/zipcoder.postman_collection.json) também está disponível no workspace **Global IT** do Postman. Ela exercita autenticação, autorização, CEP e operações de endereço usando uma conta temporária. Em 27/11/2026, a execução local com Postman CLI concluiu **14 requisições e 21 verificações, sem falhas**. Consulte o [registro dos testes](docs/testes/postman.md) para conhecer os cenários e repetir a execução.
+
 ### Sem Docker
 
 Configure um PostgreSQL e as variáveis `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD` e `JWT_SECRET` para o backend. Se desejar criar o administrador inicial, configure também `ADMIN_EMAIL` e `ADMIN_PASSWORD`. Execute `mvn spring-boot:run` em `backend/` e `npm ci && npm start` em `frontend/`.
